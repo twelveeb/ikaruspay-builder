@@ -7,8 +7,13 @@ export async function GET(request: Request) {
 
   if (code) {
     const supabase = await createClient();
-    await supabase.auth.exchangeCodeForSession(code);
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+
+    if (!error) {
+      return NextResponse.redirect(`${origin}/admin`);
+    }
   }
 
-  return NextResponse.redirect(`${origin}/admin`);
+  // sem código, ou troca falhou (ex: link já usado/expirado) — volta ao login com erro
+  return NextResponse.redirect(`${origin}/login?error=link_invalido`);
 }
